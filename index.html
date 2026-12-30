@@ -1,255 +1,81 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OMO5熊本：年末年始ご近所ガイド 2025-2026 完全版</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
-
-    <!-- Chosen Palette: OMO5 Style (Deep Grey, Amber, Crimson) -->
-    <style>
-        :root {
-            --omo-black: #1c1917;
-            --omo-gold: #d97706;
-            --omo-red: #991b1b;
-            --omo-bg: #fafaf9;
-        }
-        body { font-family: 'Noto Sans JP', sans-serif; background-color: var(--omo-bg); color: var(--omo-black); }
-        .chart-container { position: relative; width: 100%; height: 240px; margin: auto; }
-        .date-active { background-color: var(--omo-red) !important; color: white !important; transform: scale(1.05); }
-        .cat-active { background-color: var(--omo-gold) !important; color: white !important; }
-        .custom-shadow { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02); }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-    </style>
-
-    <!-- Application Structure Plan:
-         1. **Hero Display**: Immediate recognition of the hotel guide.
-         2. **Integrated Data Storage**: All 24 rows from CSV are mapped into a JavaScript object.
-         3. **Live Status Filter**: Users can filter by date (12/30-1/4) and category (Mall, Food, Ramen, etc).
-         4. **Activity Analytics**: A donut chart showing the "Town's Openness" for the selected day.
-         5. **Detail Cards**: Clean cards showing name, status, hours, and specific remarks from the CSV.
-         
-         JUSTIFICATION: This structure prioritizes the guest's most common question: "What is open right now?"
-    -->
-
-    <!-- Visualization & Content Choices:
-         - Opening Proportion (Chart.js): Visual indicator of the town's festive buzz.
-         - Dynamic Status Badges: Color-coded (Green=Open, Red=Closed, Yellow=Limited).
-         - Responsive Grid: Adapts from mobile-single column to desktop-two column.
-         - CONFIRMATION: NO SVG used. NO Mermaid JS used.
-    -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OMO5熊本｜年末年始ご近所営業ガイド 2026–2027</title>
+<style>
+:root{color-scheme:light;--ink:#242c35;--muted:#6a7078;--paper:#f7f6f2;--red:#962e36;--line:#e7e3dc;--white:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;background:var(--paper);color:var(--ink);line-height:1.55}
+.header{background:#252d36;color:white;padding:26px 20px 30px;border-bottom:4px solid #c89c66}.wrap{max-width:960px;margin:auto}.brand{font-size:12px;letter-spacing:.12em;font-weight:650;color:#e5d5bc}.header h1{font-size:clamp(25px,5.5vw,38px);margin:8px 0 4px;line-height:1.23;letter-spacing:-.03em}.header p{margin:0;color:#e4e5e6;font-size:13px}.preview{display:inline-block;margin-top:12px;border:1px solid #d9be99;color:#f4e2c9;padding:4px 9px;border-radius:4px;font-size:12px}
+main{padding:18px 16px 38px}.dates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:16px}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #bf8741;outline-offset:2px}.date{border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);padding:9px 2px;text-align:center;min-height:66px}.date strong{display:block;font-size:18px;line-height:1.35}.date span{display:block;font-size:11px;color:var(--muted)}.date[aria-pressed=true]{background:var(--red);color:white;border-color:var(--red)}.date[aria-pressed=true] span{color:#fff1ed}
+.summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 0 12px}.summary h2{margin:0;font-size:19px}.summary small{font-size:12px;color:var(--muted)}.search{display:flex;gap:5px;background:white;border:1px solid var(--line);border-radius:9px;padding:0 12px;align-items:center}.search svg{flex:none;color:#6a7078}.search input{width:100%;border:0;background:transparent;min-height:44px;color:var(--ink);outline-offset:0}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chip{font-size:12px;border:1px solid #dcd8d1;background:white;border-radius:99px;padding:7px 11px;color:var(--ink);min-height:36px}.chip[aria-pressed=true]{color:white;background:#39434e;border-color:#39434e}.status-set{padding-bottom:10px;border-bottom:1px solid var(--line)}.count{font-size:12px;color:var(--muted);margin:12px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}.shop{background:white;border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0;display:flex;flex-direction:column;gap:8px}.shop[data-status=closed]{background:#f1f0ed}.shop header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.shop h3{font-size:16px;line-height:1.4;margin:0;overflow-wrap:anywhere}.badge{flex:none;font-size:11px;padding:3px 7px;border-radius:5px;font-weight:700}.open{background:#e3f2e8;color:#236340}.closed{background:#f1e2e2;color:#8c3333}.check{background:#fbecd1;color:#80520c}.varies,.event{background:#e4ecf6;color:#31577f}.unknown{background:#ececed;color:#555}.hours{font-size:14px;font-weight:520;white-space:pre-wrap;overflow-wrap:anywhere}.note{font-size:12px;color:var(--muted);white-space:pre-wrap;margin:0}.shop a{color:#31577f;font-size:12px;align-self:flex-start}.empty{padding:28px;text-align:center;background:white;border-radius:12px}.foot{border-top:1px solid var(--line);margin-top:24px;padding-top:14px;color:var(--muted);font-size:12px}.foot p{margin:4px 0}
+@media(max-width:390px){main{padding:14px 12px 30px}.date strong{font-size:16px}.summary h2{font-size:17px}.header{padding:22px 16px}}
+</style>
 </head>
-<body class="antialiased min-h-screen">
-
-    <!-- Header Section -->
-    <header class="bg-stone-900 text-white pt-10 pb-14 px-6 rounded-b-[3rem] shadow-2xl relative overflow-hidden">
-        <div class="max-w-2xl mx-auto relative z-10">
-            <div class="inline-flex items-center gap-2 px-3 py-1 bg-amber-600/20 text-amber-500 border border-amber-600/30 rounded-full text-[10px] font-bold mb-4">
-                OMO5 KUMAMOTO NEIGHBORHOOD GUIDE
-            </div>
-            <h1 class="text-3xl md:text-5xl font-black leading-tight mb-3">
-                年末年始<br><span class="text-amber-500">ご近所営業マップ</span><br><span class="text-white/50 text-2xl md:text-3xl">2025-2026</span>
-            </h1>
-            <p class="text-stone-400 text-xs md:text-sm">
-                CSV提供データ（全24件）をすべて反映。<br>
-                大晦日の深夜営業や、元旦から開いているお店をチェックしましょう。
-            </p>
-        </div>
-        <!-- Abstract Background Shape -->
-        <div class="absolute -right-20 -bottom-20 w-64 h-64 bg-amber-600/10 rounded-full blur-3xl"></div>
-    </header>
-
-    <main class="max-w-4xl mx-auto px-4 -mt-8">
-        
-        <!-- Date Selector (Sticky) -->
-        <div class="bg-white rounded-3xl p-3 shadow-2xl border border-stone-100 sticky top-4 z-50 mb-8">
-            <div class="flex overflow-x-auto gap-2 no-scrollbar" id="date-tabs">
-                <button onclick="changeDate('12/30')" class="date-btn flex-shrink-0 flex-grow basis-1/6 min-w-[70px] border border-stone-100 rounded-2xl py-3 text-center transition-all" data-date="12/30">
-                    <span class="block text-[10px] opacity-50">12/30</span><span class="block font-bold">火</span>
-                </button>
-                <button onclick="changeDate('12/31')" class="date-btn flex-shrink-0 flex-grow basis-1/6 min-w-[70px] border border-stone-100 rounded-2xl py-3 text-center transition-all" data-date="12/31">
-                    <span class="block text-[10px] opacity-50">12/31</span><span class="block font-bold">大晦日</span>
-                </button>
-                <button onclick="changeDate('1/1')" class="date-btn flex-shrink-0 flex-grow basis-1/6 min-w-[70px] border border-stone-100 rounded-2xl py-3 text-center transition-all" data-date="1/1">
-                    <span class="block text-[10px] text-rose-500">1/1</span><span class="block font-bold text-rose-600">元旦</span>
-                </button>
-                <button onclick="changeDate('1/2')" class="date-btn flex-shrink-0 flex-grow basis-1/6 min-w-[70px] border border-stone-100 rounded-2xl py-3 text-center transition-all" data-date="1/2">
-                    <span class="block text-[10px] opacity-50">1/2</span><span class="block font-bold">初売</span>
-                </button>
-                <button onclick="changeDate('1/3')" class="date-btn flex-shrink-0 flex-grow basis-1/6 min-w-[70px] border border-stone-100 rounded-2xl py-3 text-center transition-all" data-date="1/3">
-                    <span class="block text-[10px] opacity-50">1/3</span><span class="block font-bold">土</span>
-                </button>
-                <button onclick="changeDate('1/4')" class="date-btn flex-shrink-0 flex-grow basis-1/6 min-w-[70px] border border-stone-100 rounded-2xl py-3 text-center transition-all" data-date="1/4">
-                    <span class="block text-[10px] opacity-50">1/4</span><span class="block font-bold">日</span>
-                </button>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
-            <!-- Left Panel: Analytics & Filters -->
-            <div class="space-y-6">
-                <div class="bg-white rounded-[2rem] p-6 shadow-sm border border-stone-100">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="font-bold">本日の活気</h3>
-                        <div class="text-right">
-                            <span id="open-count" class="text-2xl font-black text-green-600">0</span>
-                            <span class="text-[10px] text-stone-400"> /24件 営業</span>
-                        </div>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="ratioChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-[2rem] p-6 shadow-sm border border-stone-100">
-                    <h3 class="font-bold mb-4">目的で絞り込む</h3>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="setCat('all')" class="cat-btn px-4 py-2 bg-stone-100 rounded-full text-[11px] font-bold cat-active" data-cat="all">すべて</button>
-                        <button onclick="setCat('mall')" class="cat-btn px-4 py-2 bg-stone-100 rounded-full text-[11px] font-bold" data-cat="mall">大型・百貨店</button>
-                        <button onclick="setCat('food')" class="cat-btn px-4 py-2 bg-stone-100 rounded-full text-[11px] font-bold" data-cat="food">飲食店</button>
-                        <button onclick="setCat('ramen')" class="cat-btn px-4 py-2 bg-stone-100 rounded-full text-[11px] font-bold" data-cat="ramen">ラーメン</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Right Panel: Shop Cards -->
-            <div class="lg:col-span-2 space-y-4">
-                <div id="shop-list" class="space-y-4">
-                    <!-- Cards will be dynamically injected here -->
-                </div>
-                
-                <!-- No Data State -->
-                <div id="empty-state" class="hidden py-20 text-center bg-stone-100 rounded-[2.5rem] border-2 border-dashed border-stone-200">
-                    <p class="text-stone-400 text-sm">該当する店舗がありません。</p>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <footer class="mt-20 py-12 bg-stone-900 text-stone-500 px-6 text-center">
-        <p class="text-xs font-bold text-white mb-2">OMO5熊本 by 星野リゾート</p>
-        <p class="text-[10px] max-w-xs mx-auto">
-            ※情報はCSVデータから抽出した2025-2026年版です。
-            当日の急な営業変更等については各店舗へお電話にてご確認ください。
-        </p>
-    </footer>
-
-    <script>
-        // Full Data from CSV (All 24 Entries)
-        const db = [
-            { name: "鶴屋百貨店", cat: "mall", schedule: {"12/30":"通常", "12/31":"通常", "1/1":"休み", "1/2":"初売り•通常", "1/3":"通常", "1/4":"通常"}, note: "熊本のシンボル。1/2は初売り。" },
-            { name: "COCOSA（B1食品売り場）", cat: "mall", schedule: {"12/30":"通常", "12/31":"10:00-22:00", "1/1":"休み", "1/2":"通常", "1/3":"通常", "1/4":"通常"}, note: "" },
-            { name: "サクラマチ(飲食B1/3F)", cat: "mall", schedule: {"12/30":"通常", "12/31":"9:30-20:00", "1/1":"9:30-20:00", "1/2":"通常", "1/3":"通常", "1/4":"通常"}, note: "19:30 LO. 元旦営業の貴重なスポット。" },
-            { name: "サクラマチクマモト(全館)", cat: "mall", schedule: {"12/30":"通常", "12/31":"9:30-19:00", "1/1":"9:30-19:00", "1/2":"通常", "1/3":"通常", "1/4":"通常"}, note: "" },
-            { name: "阿部牧場(HAB@1F)", cat: "food", schedule: {"12/30":"通常", "12/31":"通常", "1/1":"休み", "1/2":"休み", "1/3":"休み", "1/4":"休み"}, note: "" },
-            { name: "ジュピター(HAB@1F)", cat: "mall", schedule: {"12/30":"通常", "12/31":"通常", "1/1":"休み", "1/2":"通常", "1/3":"通常", "1/4":"通常"}, note: "" },
-            { name: "Flour&water/DRA7(HAB@1F)", cat: "food", schedule: {"12/30":"通常", "12/31":"休み", "1/1":"休み", "1/2":"通常", "1/3":"通常", "1/4":"通常"}, note: "" },
-            { name: "博多 魚蔵(HAB@2F)", cat: "food", schedule: {"12/30":"通常", "12/31":"通常", "1/1":"通常", "1/2":"通常", "1/3":"通常", "1/4":"通常"}, note: "年末年始も休まず営業。" },
-            { name: "鼎泰豊(HAB@2F)", cat: "food", schedule: {"12/30":"通常", "12/31":"通常", "1/1":"休み", "1/2":"通常", "1/3":"通常", "1/4":"通常"}, note: "" },
-            { name: "とんかつ 濵かつ(HAB@2F)", cat: "food", schedule: {"12/30":"通常", "12/31":"通常", "1/1":"休み", "1/2":"通常", "1/3":"通常", "1/4":"通常"}, note: "" },
-            { name: "I'm COFFEE Stand(HAB@2F)", cat: "food", schedule: {"12/30":"通常", "12/31":"通常", "1/1":"休み", "1/2":"通常", "1/3":"通常", "1/4":"通常"}, note: "" },
-            { name: "醸音 (HAB@2F)", cat: "food", schedule: {"12/30":"通常", "12/31":"通常", "1/1":"休み", "1/2":"通常", "1/3":"通常", "1/4":"通常"}, note: "" },
-            { name: "焼肉すどう", cat: "food", schedule: {"12/30":"通常", "12/31":"休み", "1/1":"休み", "1/2":"通常", "1/3":"通常", "1/4":"通常"}, note: "1/2-4は21:00LO。" },
-            { name: "赤組 (ラーメン)", cat: "ramen", schedule: {"12/30":"11:00-23:30", "12/31":"休み", "1/1":"休み", "1/2":"11:00-23:30", "1/3":"11:00-23:30", "1/4":"11:00-23:30"}, note: "上通近く。深夜まで営業。" },
-            { name: "テラス", cat: "food", schedule: {"12/30":"17:30-24:00", "12/31":"17:00-24:00", "1/1":"休み", "1/2":"17:00-23:00", "1/3":"17:00-23:00", "1/4":"17:00-23:00"}, note: "大晦日も24時まで営業。12/29も営業。" },
-            { name: "旬家はちどり", cat: "food", schedule: {"12/30":"17:00-24:00", "12/31":"休み", "1/1":"休み", "1/2":"休み", "1/3":"休み", "1/4":"休み"}, note: "1/5より通常営業。" },
-            { name: "惣や", cat: "food", schedule: {"12/30":"通常", "12/31":"休み", "1/1":"休み", "1/2":"17:00-23:00", "1/3":"17:00-23:00", "1/4":"通常"}, note: "" },
-            { name: "菅乃屋 (上通)", cat: "food", schedule: {"12/30":"通常", "12/31":"11:00-16:00", "1/1":"休み", "1/2":"休み", "1/3":"通常", "1/4":"通常"}, note: "15:30 LO. 馬肉料理の名店。" },
-            { name: "菅乃屋 (銀座通り)", cat: "food", schedule: {"12/30":"通常", "12/31":"11:00-16:00", "1/1":"休み", "1/2":"通常", "1/3":"通常", "1/4":"通常"}, note: "15:30 LO。" },
-            { name: "勝烈亭 (新市街)", cat: "food", schedule: {"12/30":"通常", "12/31":"休み", "1/1":"休み", "1/2":"11:30-21:30", "1/3":"11:30-21:30", "1/4":"通常"}, note: "" },
-            { name: "桂花ラーメン (本店)", cat: "ramen", schedule: {"12/30":"通常", "12/31":"11:00-16:00", "1/1":"休み", "1/2":"休み", "1/3":"11:00-16:00", "1/4":"通常"}, note: "15:30 LO。" },
-            { name: "桂花ラーメン (鶴屋店)", cat: "ramen", schedule: {"12/30":"通常", "12/31":"通常", "1/1":"休み", "1/2":"10:00-19:00", "1/3":"通常", "1/4":"通常"}, note: "" },
-            { name: "紅蘭亭 (下通本店)", cat: "food", schedule: {"12/30":"通常", "12/31":"11:00-15:00", "1/1":"休み", "1/2":"11:00-20:00", "1/3":"通常", "1/4":"通常"}, note: "太平燕が有名。" },
-            { name: "紅蘭亭 (上通パビリオン)", cat: "food", schedule: {"12/30":"通常", "12/31":"11:00-15:00", "1/1":"休み", "1/2":"休み", "1/3":"通常", "1/4":"通常"}, note: "" }
-        ];
-
-        let curDate = "1/1";
-        let curCat = "all";
-        let myChart = null;
-
-        function changeDate(date) {
-            curDate = date;
-            document.querySelectorAll('.date-btn').forEach(btn => {
-                btn.classList.toggle('date-active', btn.dataset.date === date);
-            });
-            render();
-        }
-
-        function setCat(cat) {
-            curCat = cat;
-            document.querySelectorAll('.cat-btn').forEach(btn => {
-                btn.classList.toggle('cat-active', btn.dataset.cat === cat);
-            });
-            render();
-        }
-
-        function render() {
-            const listContainer = document.getElementById('shop-list');
-            const emptyState = document.getElementById('empty-state');
-            listContainer.innerHTML = '';
-
-            const filtered = db.filter(d => curCat === 'all' || d.cat === curCat);
-            
-            let open = 0;
-            let total = filtered.length;
-
-            filtered.forEach(d => {
-                const status = d.schedule[curDate];
-                const isClosed = status.includes("休み") || status.includes("休");
-                if(!isClosed) open++;
-
-                const card = document.createElement('div');
-                card.className = `bg-white p-5 rounded-[2rem] shadow-sm border border-stone-100 flex justify-between items-center transition-all ${isClosed ? 'opacity-40 grayscale' : 'hover:custom-shadow'}`;
-                
-                const badge = isClosed 
-                    ? `<span class="px-2 py-0.5 bg-red-100 text-red-700 text-[10px] font-bold rounded">休業</span>`
-                    : `<span class="px-2 py-0.5 bg-green-100 text-green-700 text-[10px] font-bold rounded">営業</span>`;
-
-                card.innerHTML = `
-                    <div class="flex-grow">
-                        <div class="flex items-center gap-2 mb-1">
-                            ${badge}
-                            <h4 class="font-bold text-sm text-stone-800">${d.name}</h4>
-                        </div>
-                        <p class="text-[10px] text-stone-400 max-w-[180px]">${d.note || '年末年始特別営業'}</p>
-                    </div>
-                    <div class="text-right flex-shrink-0 ml-4">
-                        <p class="text-xs font-black text-stone-800">${status}</p>
-                        <p class="text-[8px] text-stone-400 uppercase tracking-widest">Status</p>
-                    </div>
-                `;
-                listContainer.appendChild(card);
-            });
-
-            emptyState.classList.toggle('hidden', total > 0);
-            updateStats(open, total - open);
-        }
-
-        function updateStats(o, c) {
-            document.getElementById('open-count').textContent = o;
-            const ctx = document.getElementById('ratioChart').getContext('2d');
-            if (myChart) myChart.destroy();
-            myChart = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    datasets: [{
-                        data: [o, c],
-                        backgroundColor: ['#10b981', '#e5e7eb'],
-                        borderWidth: 0
-                    }]
-                },
-                options: {
-                    cutout: '85%',
-                    plugins: { tooltip: { enabled: false } }
-                }
-            });
-        }
-
-        // Initialize
-        window.onload = () => changeDate("1/1");
-    </script>
+<body>
+<header class="header"><div class="wrap"><div class="brand">OMO5 KUMAMOTO</div><h1>年末年始 ご近所営業ガイド</h1><p>2026–2027 ｜ 12月30日〜1月3日</p><span class="preview">2026年12月30日更新</span></div></header>
+<main class="wrap">
+<nav class="dates" id="dates" aria-label="日付を選択"></nav>
+<div class="summary"><h2 id="dayLabel"></h2><small id="dayStats" aria-live="polite"></small></div>
+<div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="search" type="search" placeholder="店舗・施設名で検索" aria-label="店舗・施設名で検索"></div>
+<div id="categories" class="chips" aria-label="施設の種類"></div>
+<div id="statuses" class="chips status-set" aria-label="営業状況"></div>
+<div class="count" id="count" aria-live="polite"></div>
+<div class="cards" id="cards"></div>
+<footer class="foot"><p>2026年12月30日時点で確認できた店舗・施設の情報を掲載しています。</p><p>「営業」は選択日の営業予定であり、現在営業中という意味ではありません。営業時間や予約状況は、来店前に各店舗へご確認ください。</p></footer>
+</main>
+<script>
+const DATA = [{"name": "鶴屋百貨店", "hours": ["通常", "10：00～18：00", "休み", "初売り・通常", "通常"], "note": "", "category": "買い物"}, {"name": "鶴屋百貨店（地下2～1F食品）", "hours": ["通常", "9：30～18：00", "休み", "初売り・通常", "通常"], "note": "", "category": "買い物"}, {"name": "COCOSA（B1食品売り場）", "hours": ["通常", "11：00～18：00", "休み", "10：00～20：00", "通常"], "note": "", "category": "買い物"}, {"name": "サクラマチクマモト（飲食B１・３F）", "hours": ["通常", "各店舗によって異なるため\n公式情報をご確認ください", "各店舗によって異なるため\n公式情報をご確認ください", "通常", "通常"], "note": "", "category": "飲食", "link": "https://sakuramachi-kumamoto.jp/shop-cat/food"}, {"name": "サクラマチクマモト（全館）", "hours": ["通常", "10：00～19：00", "10：00～19：00", "通常", "通常"], "note": "", "category": "買い物"}, {"name": "阿部牧場(HAB＠1F)", "hours": ["通常", "休み", "休み", "休み", "休み"], "note": "", "category": "飲食"}, {"name": "Flour&water/DRA7(HAB＠1F)", "hours": ["通常", "休み", "休み", "通常", "通常"], "note": "", "category": "飲食"}, {"name": "タビビトノサロン(HAB＠2F)", "hours": ["通常🈺11:00-22:30L.O.", "休み", "休み", "休み", "変則🈺14:00-22:30L.O."], "note": "", "category": "飲食"}, {"name": "熊本屋台村", "hours": ["12：00～23：30", "12：00～23：30", "12：00～23：30", "12：00～23：30", "12：00～23：30"], "note": "", "category": "飲食"}, {"name": "Swiss 下通本店", "hours": ["通常", "休み", "休み", "通常", "通常"], "note": "", "category": "飲食"}, {"name": "Swiss 上通店", "hours": ["通常", "休み", "休み", "通常", "通常"], "note": "", "category": "飲食"}, {"name": "旬彩館＠サクラマチ", "hours": ["通常", "9：30～19：00", "9：30～19：00", "通常", "通常"], "note": "", "category": "買い物"}, {"name": "くまモンビレッジ", "hours": ["通常", "9：30～19：00", "9：30～19：00", "通常", "通常"], "note": "", "category": "買い物"}, {"name": "アミュプラザ熊本・飲食", "hours": ["通常", "基本的に11：00～19：00\n※フードコートは10：00～18：00\n一部異なる営業時間があるため、公式情報をご確認ください", "休み", "通常", "通常"], "note": "", "category": "飲食"}, {"name": "アミュプラザ熊本・ショッピング", "hours": ["通常", "10:00～18:00", "休み", "通常", "通常"], "note": "", "category": "買い物"}, {"name": "肥後よかもん市場", "hours": ["通常", "物販：9：00～18：00\n飲食：11：00～19：00\n店舗によって営業時間異なるため\n公式情報をご確認ください", "物販：9：00～18：00\n飲食：通常\n店舗によって営業時間異なるため\n公式情報をご確認ください", "通常\n※牛深丸はTOのみ", "通常"], "note": "", "category": "買い物"}, {"name": "くまもんスクエア＠鶴屋東館", "hours": ["通常", "休み", "休み", "休み", "通常\n※くまモンステージなし"], "note": "", "category": "観光・文化"}, {"name": "熊本城", "hours": ["12/29閉園，12/30通常　9:00-16:00最終発券", "通常", "通常\nおもてなし武将隊と共に開園、かわらけ配布2027枚\n入場料無料", "通常", "通常"], "note": "", "category": "観光・文化"}, {"name": "わくわく座", "hours": ["12/29休館，12/30臨時開館", "臨時開館", "無料公開", "通常", "通常"], "note": "", "category": "観光・文化"}, {"name": "桜の馬場城彩苑", "hours": ["通常", "～17：00", "通常\n※各店舗によって営業時間異なる場合がある", "通常\n※各店舗によって営業時間異なる場合がある", "通常\n※各店舗によって営業時間異なる場合がある"], "note": "", "category": "観光・文化"}, {"name": "ダイニングカフェ彩＠市役所14F", "hours": ["休み", "休み", "休み", "休み", "休み"], "note": "", "category": "飲食"}, {"name": "熊本市現代美術館", "hours": ["休み", "休み", "休み", "休み", "休み"], "note": "", "category": "観光・文化"}, {"name": "汽水社", "hours": ["～17：00", "通常", "休み", "～17：00", "通常"], "note": "", "category": "飲食"}, {"name": "手取天満宮・汗かき地蔵", "hours": ["", "除夜の鐘", "歳旦祭", "", ""], "note": "", "category": "観光・文化"}, {"name": "まるぶん金龍堂", "hours": ["通常", "閉店", "閉店", "閉店", "閉店"], "note": "", "category": "買い物"}, {"name": "こむらさき", "hours": ["通常", "11：00〜16：00", "休み", "休み", "11：00〜16：00"], "note": "", "category": "飲食"}, {"name": "旬家はちどり", "hours": ["通常\n※予約状況は店舗へ要確認", "休み", "休み", "休み", "休み"], "note": "", "category": "飲食"}, {"name": "悟とう（本店）", "hours": ["18：00〜23：00", "休み", "休み", "休み", "休み"], "note": "", "category": "飲食"}, {"name": "悟とう別庭", "hours": ["11：30〜14：30\n18：00〜23：00", "休み", "休み", "休み", "休み"], "note": "", "category": "飲食"}, {"name": "八伍邸", "hours": ["通常", "休み", "休み", "通常", "通常"], "note": "", "category": "飲食"}, {"name": "瑠璃庵", "hours": ["休み", "休み", "休み", "休み", "休み"], "note": "", "category": "飲食"}, {"name": "紅蘭亭（下通本店）", "hours": ["通常", "休み", "休み", "通常", "通常"], "note": "", "category": "飲食"}, {"name": "紅蘭亭（上通パビリオン）", "hours": ["通常", "休み", "休み", "通常", "通常"], "note": "", "category": "飲食"}, {"name": "くさは餅本舗", "hours": ["", "", "テイクアウトのみ、だが店頭・駐車場で召し上がれる　8:30-15:30LOだが完売次第終了", "テイクアウトのみ、だが店頭・駐車場で召し上がれる　8:30-15:30LOだが完売次第終了", "テイクアウトのみ、だが店頭・駐車場で召し上がれる　8:30-15:30LOだが完売次第終了"], "note": "", "category": "飲食"}, {"name": "長崎書店", "hours": ["通常　9：30〜11：00・19：00〜22：00（無人営業）\n11：00〜19：00（有人営業）", "9：30〜11：00（無人営業）\n11：00〜18：00（有人営業）", "休み", "通常", "通常"], "note": "", "category": "買い物"}, {"name": "上乃裏•焼鳥おだちゃん", "hours": ["通常18:00-3:00", "18:00-早仕舞い時刻検討中", "休み", "土曜通常17:00-2:00食事LO、2:30お酒LO", "通常（日曜休みあり）"], "note": "", "category": "飲食"}, {"name": "月〇", "hours": ["通常（要TEL）", "通常（要TEL）", "休み", "休み", "休み"], "note": "", "category": "飲食"}, {"name": "郷彩 根っこ", "hours": ["通常（要TEL）", "通常", "休み", "通常", "通常（要TEL）"], "note": "", "category": "飲食"}, {"name": "新市街•菜な", "hours": ["通常", "通常", "通常", "通常", "通常"], "note": "", "category": "飲食"}, {"name": "新市街•炭火焼 麒麟", "hours": ["休み", "休み", "休み", "休み", "休み"], "note": "", "category": "飲食"}, {"name": "水前寺成趣園", "hours": ["", "", "🎍三が日無料　8:30-16:30最終入園", "🎍三が日無料　8:30-16:30最終入園", "🎍三が日無料　8:30-16:30最終入園"], "note": "", "category": "観光・文化"}, {"name": "熊本物産館", "hours": ["通常🈺10:00-18:15", "休み", "休み", "休み", "通常🈺10:00-18:15"], "note": "", "category": "買い物"}, {"name": "喫茶&BAR タビビトノサロン", "hours": ["通常🈺11:00-22:30L.O.", "休み", "休み", "休み", "変則🈺14:00-22:30L.O."], "note": "", "category": "飲食"}, {"name": "惣や", "hours": ["通常（要TEL）", "通常（要TEL）", "休み", "休み", "休み"], "note": "", "category": "飲食"}, {"name": "味処お川", "hours": ["休み", "休み", "休み", "休み", "休み"], "note": "夜5日から、昼9日から", "category": "飲食"}, {"name": "テラス", "hours": ["通常（予約状況は店舗へ要確認）\n18:00-24:00", "通常\n18:00-24:00", "休", "通常（予約状況は店舗へ要確認）\n18:00-24:00", "通常（予約状況は店舗へ要確認）\n18:00-24:00"], "note": "", "category": "飲食"}, {"name": "焼き鳥酒場とりだるま（武藏小路）", "hours": ["通常🈺17:00-料理1:00L.O.", "通常🈺17:00-料理1:00L.O.", "通常🈺17:00-料理1:00L.O.", "通常🈺17:00-料理1:00L.O.", "通常🈺17:00-料理1:00L.O."], "note": "", "category": "飲食"}];
+const days=[['12/30','水','2026-12-30'],['12/31','木・大晦日','2026-12-31'],['1/1','金・元日','2027-01-01'],['1/2','土','2027-01-02'],['1/3','日','2027-01-03']];
+const labels={open:'営業',closed:'休業',check:'要確認',varies:'店舗別営業',event:'イベント',unknown:'情報なし'};
+const groups=['すべて','飲食','買い物','観光・文化'];
+let day=0,category='すべて',status='all';
+const $=id=>document.getElementById(id);
+function classify(value){
+ const s=value.trim();
+ if(!s)return 'unknown';
+ if(/^(休|休み|休業|閉店)$/.test(s))return 'closed';
+ if(/除夜の鐘|歳旦祭/.test(s))return 'event';
+ if(/要TEL|要確認|検討中|日曜休みあり|予約状況/.test(s))return 'check';
+ if(/店舗によって.*異なる|店舗によって営業時間異なる/.test(s))return 'varies';
+ return 'open';
+}
+function elem(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function button(label,cls,selected,fn){const b=elem('button',cls,label);b.type='button';b.setAttribute('aria-pressed',String(selected));b.addEventListener('click',fn);return b}
+function renderControls(){
+ $('dates').replaceChildren(...days.map(([d,w],i)=>{let b=button('', 'date',day===i,()=>{day=i;render()});b.append(elem('strong','',d),elem('span','',w));return b}));
+ $('categories').replaceChildren(...groups.map(g=>button(g,'chip',g===category,()=>{category=g;render()})));
+ const filters=[['all','すべての状況'],...Object.entries(labels)];
+ $('statuses').replaceChildren(...filters.map(([k,l])=>button(l,'chip',k===status,()=>{status=k;render()})));
+}
+function render(){
+ renderControls();
+ $('dayLabel').textContent=days[day][0]+'（'+days[day][1]+'）';
+ const q=$('search').value.trim().normalize('NFKC').toLowerCase();
+ const matched=DATA.filter(r=>(category==='すべて'||r.category===category)&&(!q||r.name.normalize('NFKC').toLowerCase().includes(q)));
+ const rows=matched.filter(r=>status==='all'||classify(r.hours[day])===status);
+ const open=DATA.filter(r=>classify(r.hours[day])==='open').length;
+ $('dayStats').textContent='営業予定 '+open+' / '+DATA.length+'件';
+ $('count').textContent=rows.length+'件表示';
+ const container=$('cards');container.replaceChildren();
+ if(!rows.length){container.append(elem('div','empty','条件に一致する店舗・施設はありません。'));return}
+ for(const r of rows){
+  const value=r.hours[day],k=classify(value);
+  const card=elem('article','shop');card.dataset.status=k;
+  const head=elem('header');head.append(elem('h3','',r.name),elem('span','badge '+k,labels[k]));
+  card.append(head,elem('div','hours',value||'この日の情報は未記載です。'));
+  if(r.note)card.append(elem('p','note',r.note));
+  if(r.link){const a=elem('a','','施設公式サイトで確認');a.href=r.link;a.target='_blank';a.rel='noopener noreferrer';card.append(a)}
+  container.append(card);
+ }
+}
+$('search').addEventListener('input',render);
+const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const today=days.findIndex(x=>x[2]===now);
+day=today>=0?today:2;
+render();
+</script>
 </body>
 </html>
